@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Documentation — aimock</title>
+    <meta
+      name="description"
+      content="aimock documentation — complete mock infrastructure for AI application testing."
+    />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Instrument+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../style.css" />
+    <style>
+      /* ─── Quick Start Paths ────────────────────────────────────── */
+      .quick-start-paths {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.25rem;
+        margin-top: 1.5rem;
+      }
+      .quick-start-path {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.5rem;
+      }
+      .quick-start-path h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-top: 0;
+        margin-bottom: 0.75rem;
+        color: var(--text-primary);
+      }
+
+      /* ─── Highlight Cards (What's New) ─────────────────────────── */
+      .highlight-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        margin-top: 1.5rem;
+        margin-bottom: 2rem;
+      }
+      .highlight-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 1rem 1.15rem;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        transition:
+          border-color 0.3s,
+          transform 0.3s,
+          box-shadow 0.3s;
+      }
+      .highlight-card:hover {
+        border-color: var(--border-bright);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+      }
+      .highlight-card-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+      .highlight-card-desc {
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        line-height: 1.45;
+        margin: 0;
+        flex: 1;
+      }
+      .highlight-card-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--accent);
+        margin-top: auto;
+        transition: gap 0.2s;
+      }
+      .highlight-card:hover .highlight-card-cta {
+        gap: 0.55rem;
+      }
+
+      /* ─── Suite Table ──────────────────────────────────────────── */
+      .suite-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 1rem;
+        margin-bottom: 2rem;
+        font-size: 0.88rem;
+      }
+      .suite-table th {
+        text-align: left;
+        font-weight: 600;
+        color: var(--text-primary);
+        padding: 0.6rem 0.75rem;
+        border-bottom: 2px solid var(--border);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .suite-table td {
+        padding: 0.6rem 0.75rem;
+        border-bottom: 1px solid var(--border);
+        color: var(--text-secondary);
+        vertical-align: top;
+      }
+      .suite-table tr:last-child td {
+        border-bottom: none;
+      }
+      .suite-table td:first-child {
+        font-weight: 600;
+        color: var(--text-primary);
+        white-space: nowrap;
+      }
+      .suite-table td:last-child {
+        white-space: nowrap;
+      }
+      .suite-table a {
+        color: var(--accent);
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+        font-weight: 500;
+      }
+      .suite-table a:hover {
+        text-decoration: underline;
+      }
+
+      /* ─── Compact link lists ───────────────────────────────────── */
+      .link-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.25rem;
+        margin-top: 0.75rem;
+        margin-bottom: 2rem;
+      }
+      .link-row a {
+        font-size: 0.88rem;
+        color: var(--text-secondary);
+        transition: color 0.15s;
+      }
+      .link-row a:hover {
+        color: var(--accent);
+      }
+      .link-row .sep {
+        color: var(--text-dim);
+        user-select: none;
+      }
+
+      /* ─── Responsive overrides ─────────────────────────────────── */
+      @media (max-width: 900px) {
+        .highlight-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 768px) {
+        .quick-start-paths {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 560px) {
+        .highlight-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+    <script src="/pixels.js" defer></script>
+  </head>
+  <body>
+    <!-- ═══ Nav ═══════════════════════════════════════════════════════ -->
+    <nav class="top-nav">
+      <div class="nav-inner">
+        <div style="display: flex; align-items: center; gap: 1rem">
+          <button
+            class="sidebar-toggle"
+            onclick="document.querySelector('.sidebar').classList.toggle('open')"
+            aria-label="Toggle sidebar"
+          >
+            &#9776;
+          </button>
+          <a href="/" class="nav-brand"> <span class="prompt">$</span> aimock </a>
+        </div>
+        <ul class="nav-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/docs" style="color: var(--accent)">Docs</a></li>
+          <li>
+            <a href="https://github.com/CopilotKit/aimock" class="gh-link" target="_blank">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <path
+                  d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+                />
+              </svg>
+              GitHub
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="docs-layout">
+      <!-- ═══ Sidebar ═══════════════════════════════════════════════ -->
+      <aside class="sidebar" id="sidebar"></aside>
+
+      <!-- ═══ Main Content ══════════════════════════════════════════ -->
+      <main class="docs-content">
+        <h1>aimock Documentation</h1>
+        <p class="lead">
+          Complete mock infrastructure for AI application testing. One package, zero dependencies.
+        </p>
+
+        <!-- ─── Quick Start ─────────────────────────────────────────── -->
+        <h2>Quick Start</h2>
+
+        <div class="quick-start-paths">
+          <div class="quick-start-path">
+            <h3>Mock LLM APIs</h3>
+            <div class="code-block">
+              <div class="code-block-header">
+                Programmatic usage
+                <span class="lang-tag">ts</span>
+              </div>
+              <pre><code><span class="kw">import</span> { <span class="type">LLMock</span> } <span class="kw">from</span> <span class="str">"@copilotkit/aimock"</span>;
+
+<span class="kw">const</span> <span class="op">mock</span> = <span class="kw">new</span> <span class="type">LLMock</span>();
+<span class="kw">await</span> <span class="op">mock</span>.<span class="fn">start</span>();
+
+<span class="op">mock</span>.<span class="fn">onMessage</span>(<span class="str">"hello"</span>, { <span class="prop">content</span>: <span class="str">"Hi there!"</span> });</code></pre>
+            </div>
+            <p><a href="/chat-completions">Quick Start: LLM &rarr;</a></p>
+          </div>
+
+          <div class="quick-start-path">
+            <h3>Mock your entire stack</h3>
+            <div class="code-block">
+              <div class="code-block-header">
+                aimock.json config
+                <span class="lang-tag">json</span>
+              </div>
+              <pre><code>{
+  <span class="key">"llm"</span>:    { <span class="key">"fixtures"</span>: <span class="str">"./fixtures/llm"</span> },
+  <span class="key">"mcp"</span>:    { <span class="key">"tools"</span>: [<span class="str">"search"</span>, <span class="str">"fetch"</span>] },
+  <span class="key">"a2a"</span>:    { <span class="key">"agents"</span>: [<span class="str">"planner"</span>] },
+  <span class="key">"vector"</span>: { <span class="key">"provider"</span>: <span class="str">"pinecone"</span> }
+}</code></pre>
+            </div>
+            <p><a href="/aimock-cli">Quick Start: full suite &rarr;</a></p>
+          </div>
+        </div>
+
+        <!-- ─── What's New ──────────────────────────────────────────── -->
+        <h2>What's New</h2>
+
+        <div class="highlight-grid">
+          <div class="highlight-card">
+            <span class="highlight-card-title">Framework Guides</span>
+            <p class="highlight-card-desc">
+              Test your LangChain, CrewAI, PydanticAI, LlamaIndex, Mastra, ADK, or MAF agents
+            </p>
+            <a href="/integrate-langchain" class="highlight-card-cta">Guides <span>&rarr;</span></a>
+          </div>
+
+          <div class="highlight-card">
+            <span class="highlight-card-title">Multimedia APIs</span>
+            <p class="highlight-card-desc">
+              Image generation, text-to-speech, transcription, and video mocking
+            </p>
+            <a href="/images" class="highlight-card-cta">Docs <span>&rarr;</span></a>
+          </div>
+
+          <div class="highlight-card">
+            <span class="highlight-card-title">AG-UI Protocol</span>
+            <p class="highlight-card-desc">
+              Mock agent-to-UI event streams for CopilotKit frontends
+            </p>
+            <a href="/agui-mock" class="highlight-card-cta">Docs <span>&rarr;</span></a>
+          </div>
+
+          <div class="highlight-card">
+            <span class="highlight-card-title">GitHub Action</span>
+            <p class="highlight-card-desc">One-line CI setup for mock-backed test suites</p>
+            <a href="/github-action" class="highlight-card-cta">Setup <span>&rarr;</span></a>
+          </div>
+
+          <div class="highlight-card">
+            <span class="highlight-card-title">Context Routing</span>
+            <p class="highlight-card-desc">
+              Scope fixtures per integration with <code>X-AIMock-Context</code> header
+            </p>
+            <a href="/fixtures#context" class="highlight-card-cta">Docs <span>&rarr;</span></a>
+          </div>
+        </div>
+
+        <!-- ─── The Suite (compact table) ───────────────────────────── -->
+        <h2>The Suite</h2>
+
+        <table class="suite-table">
+          <thead>
+            <tr>
+              <th>Mock</th>
+              <th>What it does</th>
+              <th>Docs</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>LLM Providers</td>
+              <td>
+                OpenAI, Claude, Gemini, Gemini Interactions, Bedrock, Azure, Vertex AI, Ollama,
+                Cohere
+              </td>
+              <td><a href="/chat-completions">Docs &rarr;</a></td>
+            </tr>
+            <tr>
+              <td>Multimedia</td>
+              <td>Image generation, TTS, transcription, video</td>
+              <td><a href="/images">Docs &rarr;</a></td>
+            </tr>
+            <tr>
+              <td>MCP Protocol</td>
+              <td>Tools, resources, prompts, session management</td>
+              <td><a href="/mcp-mock">Docs &rarr;</a></td>
+            </tr>
+            <tr>
+              <td>A2A Protocol</td>
+              <td>Agent cards, message routing, SSE streaming</td>
+              <td><a href="/a2a-mock">Docs &rarr;</a></td>
+            </tr>
+            <tr>
+              <td>AG-UI Protocol</td>
+              <td>Event streams for CopilotKit frontends</td>
+              <td><a href="/agui-mock">Docs &rarr;</a></td>
+            </tr>
+            <tr>
+              <td>Vector DBs</td>
+              <td>Pinecone, Qdrant, ChromaDB</td>
+              <td><a href="/vector-mock">Docs &rarr;</a></td>
+            </tr>
+            <tr>
+              <td>Services</td>
+              <td>Search, rerank, moderation</td>
+              <td><a href="/services">Docs &rarr;</a></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- ─── Framework Guides ────────────────────────────────────── -->
+        <h2>Framework Guides</h2>
+
+        <div class="link-row">
+          <a href="/integrate-langchain">LangChain</a> <span class="sep">&middot;</span>
+          <a href="/integrate-crewai">CrewAI</a> <span class="sep">&middot;</span>
+          <a href="/integrate-pydanticai">PydanticAI</a> <span class="sep">&middot;</span>
+          <a href="/integrate-llamaindex">LlamaIndex</a> <span class="sep">&middot;</span>
+          <a href="/integrate-mastra">Mastra</a> <span class="sep">&middot;</span>
+          <a href="/integrate-adk">Google ADK</a> <span class="sep">&middot;</span>
+          <a href="/integrate-maf">Microsoft Agent Framework</a>
+        </div>
+
+        <!-- ─── Migration Guides ────────────────────────────────────── -->
+        <h2>Switching from other tools?</h2>
+
+        <div class="link-row">
+          <a href="/migrate-from-msw">MSW</a> <span class="sep">&middot;</span>
+          <a href="/migrate-from-vidaimock">VidaiMock</a> <span class="sep">&middot;</span>
+          <a href="/migrate-from-mock-llm">mock-llm</a> <span class="sep">&middot;</span>
+          <a href="/migrate-from-piyook">piyook/llm-mock</a> <span class="sep">&middot;</span>
+          <a href="/migrate-from-python-mocks">Python mocks</a> <span class="sep">&middot;</span>
+          <a href="/migrate-from-openai-responses">openai-responses</a>
+          <span class="sep">&middot;</span>
+          <a href="/migrate-from-mokksy">Mokksy</a>
+        </div>
+      </main>
+      <aside class="page-toc" id="page-toc"></aside>
+    </div>
+
+    <!-- ═══ Footer ═══════════════════════════════════════════════════ -->
+    <footer class="docs-footer">
+      <div class="footer-inner">
+        <div class="footer-left">
+          <span>$</span> aimock &middot; MIT License &middot; Built by
+          <a href="https://github.com/CopilotKit" target="_blank">CopilotKit</a>
+        </div>
+        <ul class="footer-links">
+          <li><a href="https://github.com/CopilotKit/aimock" target="_blank">GitHub</a></li>
+          <li>
+            <a href="https://www.npmjs.com/package/@copilotkit/aimock" target="_blank">npm</a>
+          </li>
+        </ul>
+      </div>
+    </footer>
+    <script src="../sidebar.js"></script>
+  </body>
+</html>

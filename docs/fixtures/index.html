@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fixtures — aimock</title>
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Instrument+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../style.css" />
+    <script src="/pixels.js" defer></script>
+  </head>
+  <body>
+    <nav class="top-nav">
+      <div class="nav-inner">
+        <div style="display: flex; align-items: center; gap: 1rem">
+          <button
+            class="sidebar-toggle"
+            onclick="document.querySelector('.sidebar').classList.toggle('open')"
+            aria-label="Toggle sidebar"
+          >
+            &#9776;
+          </button>
+          <a href="/" class="nav-brand"> <span class="prompt">$</span> aimock </a>
+        </div>
+        <ul class="nav-links">
+          <li><a href="/">Home</a></li>
+          <li><a href="/docs" style="color: var(--accent)">Docs</a></li>
+          <li>
+            <a href="https://github.com/CopilotKit/aimock" class="gh-link" target="_blank"
+              ><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <path
+                  d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
+                />
+              </svg>
+              GitHub</a
+            >
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="docs-layout">
+      <aside class="sidebar" id="sidebar"></aside>
+
+      <main class="docs-content">
+        <h1>Fixtures</h1>
+        <p class="lead">
+          Fixtures define what the mock server returns. Each fixture has a
+          <code>match</code> criteria and a <code>response</code>. Load them from JSON files,
+          register them programmatically, or mix both approaches.
+        </p>
+
+        <h2>File Format</h2>
+
+        <div class="code-block">
+          <div class="code-block-header">
+            fixtures/example.json <span class="lang-tag">json</span>
+          </div>
+          <pre><code>{
+  <span class="key">"fixtures"</span>: [
+    {
+      <span class="key">"match"</span>: {
+        <span class="key">"userMessage"</span>: <span class="str">"hello"</span>,
+        <span class="key">"model"</span>: <span class="str">"gpt-4"</span>
+      },
+      <span class="key">"response"</span>: {
+        <span class="key">"content"</span>: <span class="str">"Hello!"</span>
+      },
+      <span class="key">"latency"</span>: <span class="num">200</span>,
+      <span class="key">"chunkSize"</span>: <span class="num">10</span>
+    }
+  ]
+}</code></pre>
+        </div>
+
+        <h2>Match Fields</h2>
+
+        <table class="endpoint-table">
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Type</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>userMessage</td>
+              <td>string | RegExp</td>
+              <td>
+                Match on the last user message &mdash; string (substring, or exact when
+                <code>requestTransform</code> is set) or regex (pattern match)
+              </td>
+            </tr>
+            <tr>
+              <td>inputText</td>
+              <td>string | RegExp</td>
+              <td>Match on embedding input text</td>
+            </tr>
+            <tr>
+              <td>toolCallId</td>
+              <td>string</td>
+              <td>
+                Match on <code>tool_call_id</code> of the last <code>role: "tool"</code> message.
+                The <code>onToolResult(id, response)</code> helper is sugar over this field
+              </td>
+            </tr>
+            <tr>
+              <td>toolName</td>
+              <td>string</td>
+              <td>
+                Match on tool function name &mdash; compared against the names of tool definitions
+                in the request&rsquo;s <code>tools:</code> array
+              </td>
+            </tr>
+            <tr>
+              <td>model</td>
+              <td>string | RegExp</td>
+              <td>Match on the requested model name</td>
+            </tr>
+            <tr>
+              <td>responseFormat</td>
+              <td>string</td>
+              <td>Match on response_format.type (e.g. "json_object")</td>
+            </tr>
+            <tr>
+              <td>sequenceIndex</td>
+              <td>number</td>
+              <td>Match on the Nth occurrence of this pattern</td>
+            </tr>
+            <tr>
+              <td>turnIndex</td>
+              <td>number</td>
+              <td>
+                Count of <code>role: "assistant"</code> messages in the request. Stateless &mdash;
+                derived from request content, safe for shared instances. See
+                <a href="/multi-turn">Multi-Turn Conversations</a>
+              </td>
+            </tr>
+            <tr>
+              <td>hasToolResult</td>
+              <td>boolean</td>
+              <td>
+                <code>true</code> when at least one <code>role: "tool"</code> message is present;
+                <code>false</code> when none are. Stateless alternative to ordering fixtures by
+                <code>toolCallId</code>. See <a href="/multi-turn">Multi-Turn Conversations</a>
+              </td>
+            </tr>
+            <tr>
+              <td>endpoint</td>
+              <td>string</td>
+              <td>
+                Restrict to endpoint type: chat, image, speech, transcription, video, embedding.
+                Search, rerank, and moderation services (added in 1.7.0) are registered through
+                their own fixture APIs rather than via this field
+              </td>
+            </tr>
+            <tr>
+              <td>context</td>
+              <td>string</td>
+              <td>
+                Restrict to a named context via <code>X-AIMock-Context</code> header. Fixtures with
+                <code>context</code> only match requests carrying that exact value; fixtures without
+                <code>context</code> match any request. Same opt-in semantics as
+                <code>endpoint</code>
+              </td>
+            </tr>
+            <tr>
+              <td>predicate</td>
+              <td>function</td>
+              <td>Custom function: (req) => boolean (programmatic only)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2>Matching Semantics</h2>
+        <p>
+          These are the rules the router uses to pick a fixture for a given request. All fields on
+          <code>match</code> are AND-ed &mdash; every one must pass for the fixture to be selected.
+        </p>
+
+        <h3>1. <code>userMessage</code> matches only the LAST user message</h3>
+        <p>
+          <code>userMessage</code> is compared against the content of the <em>last</em> message with
+          <code>role: "user"</code> in the request. Earlier user messages in the conversation
+          history are ignored. A request that contains ten turns of prior history plus one new user
+          turn only matches against that final turn &mdash; never against anything earlier.
+        </p>
+        <p>
+          This is the single rule that trips people up most often. If you need to differentiate
+          conversations by earlier context (for example, to return a different response on the
+          second round of a tool-using conversation), use <code>toolCallId</code>,
+          <code>sequenceIndex</code>, or a <code>predicate</code> instead of piling keywords into
+          <code>userMessage</code>. See <a href="/multi-turn">Multi-Turn Conversations</a> for the
+          tool-round idiom.
+        </p>
+
+        <h3>2. <code>toolCallId</code> matches the LAST tool message</h3>
+        <p>
+          <code>toolCallId</code> is compared against the <code>tool_call_id</code> of the
+          <em>last <code>role: "tool"</code> message</em> in the request &mdash; regardless of
+          whether that&rsquo;s the overall last message. If no tool message is present in the
+          history, <code>toolCallId</code> never matches. See
+          <a href="/multi-turn">Multi-Turn Conversations</a> for the tool-round idiom.
+        </p>
+
+        <h3>3. First match wins, in file order</h3>
+        <p>
+          Fixtures are evaluated in the order they were registered. The first fixture whose
+          <code>match</code> criteria all pass is returned &mdash; subsequent fixtures are not
+          consulted. For file-loaded fixtures, that means order within the JSON array. For
+          <code>loadFixtureDir()</code>, files are loaded in sorted filename order, so a
+          <code>00-catchall.json</code> loaded before <code>10-specific.json</code> will shadow the
+          specific fixture. Put more specific fixtures before broader ones.
+        </p>
+        <p>
+          <code>sequenceIndex</code> lets a single pattern return different responses on repeated
+          matches &mdash; see <a href="/sequential-responses">Sequential Responses</a>.
+        </p>
+
+        <h3>4. Substring by default, exact when a <code>requestTransform</code> is set</h3>
+        <p>
+          By default, string <code>userMessage</code> (and <code>inputText</code>) match via
+          <code>String.includes</code> &mdash; <code>userMessage: "hello"</code> matches
+          <code>"say hello world"</code>. Pass a <code>RegExp</code> when you need pattern matching.
+          When a <code>requestTransform</code> is configured, this behavior flips to strict equality
+          &mdash; see the next paragraph for why.
+        </p>
+        <p>
+          If the router is configured with a <code>requestTransform</code> (typically used to strip
+          dynamic data like timestamps or UUIDs from the request before matching), string
+          <code>userMessage</code> and <code>inputText</code> flip to strict equality
+          (<code>===</code>). The rationale: transforms normalize requests to a canonical form, and
+          once normalized, the sensible comparison is exact &mdash; substring matching on a
+          normalized string is more likely to hide bugs than catch flexible input.
+        </p>
+
+        <h3>5. Validation warnings surface shadowing at load time</h3>
+        <p>
+          <code>validateFixtures()</code> runs when fixtures are loaded and emits warnings for
+          common shadowing mistakes:
+        </p>
+        <ul>
+          <li>
+            <strong>Duplicate <code>userMessage</code></strong> &mdash; two fixtures with the same
+            string <code>userMessage</code> produce a warning of the form
+            <code>duplicate userMessage 'hello' — shadows fixture 0</code>, where
+            <code>'hello'</code> is the duplicated message and <code>0</code> is the zero-based
+            index of the earlier fixture being shadowed. This is advisory, not a hard error: the
+            check now factors in <code>turnIndex</code>, <code>hasToolResult</code>,
+            <code>context</code>, and <code>sequenceIndex</code> when deciding whether two fixtures
+            truly collide, but it does <em>not</em> consider <code>toolCallId</code>,
+            <code>model</code>, or <code>predicate</code>, so the warning may still fire when those
+            discriminators are present. Treat it as advisory: if a runtime differentiator is in
+            place, the fixtures won't actually shadow each other at match time. Only fixtures with
+            no differentiator at all will truly shadow on match &mdash; that's the case where the
+            second is never reached because the first wins. Safe to ignore in the former case;
+            investigate in the latter.
+          </li>
+          <li>
+            <strong>Catch-all not last</strong> &mdash; a fixture with an empty <code>match</code>
+            (no discriminator fields) matches everything. If it is not the final fixture, every
+            fixture after it is unreachable. The warning is of the form
+            <code
+              >empty match acts as catch-all but is not the last fixture — shadows fixtures 3+</code
+            >, where <code>3</code> is the zero-based index of the first shadowed fixture (i.e.
+            every fixture from that index onward).
+          </li>
+        </ul>
+
+        <h3>6. Use <code>predicate</code> for arbitrary logic</h3>
+        <p>
+          When the built-in match fields can't express the condition you need, a
+          <code>predicate</code> function receives the full request and returns a boolean. It is the
+          escape hatch for anything from inspecting the assistant's prior tool call arguments to
+          gating on system-prompt content. Predicates are programmatic-only &mdash; JSON fixture
+          files cannot serialize functions.
+        </p>
+        <div class="code-block">
+          <div class="code-block-header">predicate.ts <span class="lang-tag">ts</span></div>
+          <pre><code><span class="op">mock</span>.<span class="fn">on</span>(
+  { <span class="prop">predicate</span>: (<span class="op">req</span>) <span class="kw">=&gt;</span> <span class="op">req</span>.<span class="prop">messages</span>.<span class="fn">at</span>(-<span class="num">1</span>)?.<span class="prop">role</span> === <span class="str">"tool"</span> },
+  { <span class="prop">content</span>: <span class="str">"Done!"</span> }
+);</code></pre>
+        </div>
+
+        <h2>Response Types</h2>
+
+        <table class="endpoint-table">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Fields</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Text</td>
+              <td>content, role?, finishReason?, reasoning?, webSearches?</td>
+              <td>Plain text response</td>
+            </tr>
+            <tr>
+              <td>Tool Call</td>
+              <td>toolCalls[], finishReason?</td>
+              <td>Function call(s) with name + arguments</td>
+            </tr>
+            <tr>
+              <td>Content + Tool Calls</td>
+              <td>content, toolCalls[], reasoning?, finishReason?</td>
+              <td>Text and tool calls in a single response</td>
+            </tr>
+            <tr>
+              <td>Error</td>
+              <td>error.message, error.type?, status?</td>
+              <td>Error response with HTTP status</td>
+            </tr>
+            <tr>
+              <td>Embedding</td>
+              <td>embedding[]</td>
+              <td>Vector of numbers</td>
+            </tr>
+            <tr>
+              <td>Image</td>
+              <td>image.url or images[].url</td>
+              <td>Generated image URL(s) or base64 data</td>
+            </tr>
+            <tr>
+              <td>Speech</td>
+              <td>audio</td>
+              <td>Base64-encoded audio data</td>
+            </tr>
+            <tr>
+              <td>Transcription</td>
+              <td>transcription.text, words?, segments?</td>
+              <td>Transcribed text with optional timestamps</td>
+            </tr>
+            <tr>
+              <td>Video</td>
+              <td>video.id, video.status, video.url?</td>
+              <td>Generated video URL with async polling</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="info-box">
+          <p>
+            <strong>Override fields:</strong> Text, Tool Call, and Content + Tool Calls responses
+            also accept the override fields listed below (<code>id</code>, <code>model</code>,
+            <code>usage</code>, <code>finishReason</code>, <code>role</code>,
+            <code>systemFingerprint</code>, <code>created</code>).
+          </p>
+        </div>
+
+        <div class="info-box">
+          <p>
+            <strong>JSON auto-stringify:</strong> In fixture files and programmatic API,
+            <code>arguments</code> and <code>content</code> fields accept both objects and strings.
+            Objects are automatically stringified via <code>JSON.stringify()</code>. Use the object
+            form for readability &mdash; no more escaped JSON strings.
+          </p>
+        </div>
+
+        <div class="info-box">
+          <p>
+            <strong>Dynamic responses:</strong> Responses can also be sync or async functions that
+            receive the request and return the response dynamically. See
+            <a href="/examples#dynamic-async-responses">Dynamic Responses</a> on the Examples page.
+          </p>
+        </div>
+
+        <h2>Response Override Fields</h2>
+        <p>
+          Fixture responses can include optional fields to override auto-generated envelope values.
+          These map correctly across all provider formats (OpenAI, Claude, Gemini, Responses API).
+        </p>
+        <table class="endpoint-table">
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Type</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>id</td>
+              <td>string</td>
+              <td>Override auto-generated response ID</td>
+            </tr>
+            <tr>
+              <td>created</td>
+              <td>number</td>
+              <td>Override Unix timestamp</td>
+            </tr>
+            <tr>
+              <td>model</td>
+              <td>string</td>
+              <td>Override model name in response</td>
+            </tr>
+            <tr>
+              <td>usage</td>
+              <td>object</td>
+              <td>
+                Override token counts:
+                <code>{ prompt_tokens, completion_tokens, total_tokens }</code>. Also accepts
+                Anthropic field names (<code>input_tokens</code>, <code>output_tokens</code>) and
+                Gemini field names (<code>promptTokenCount</code>,
+                <code>candidatesTokenCount</code>, <code>totalTokenCount</code>). OpenAI Chat
+                Completions includes usage in the response body; the Responses API uses a separate
+                <code>response.usage</code> object. When omitted, token counts are auto-computed
+                from content length
+              </td>
+            </tr>
+            <tr>
+              <td>finishReason</td>
+              <td>string</td>
+              <td>
+                Override finish reason (default: "stop" or "tool_calls"). Provider mappings:
+                <code>stop</code> &rarr; <code>end_turn</code> (Claude), <code>STOP</code> (Gemini),
+                <code>completed</code> (Responses API); <code>tool_calls</code> &rarr;
+                <code>tool_use</code> (Claude), <code>FUNCTION_CALL</code> (Gemini),
+                <code>completed</code> (Responses API); <code>length</code> &rarr;
+                <code>max_tokens</code> (Claude), <code>MAX_TOKENS</code> (Gemini),
+                <code>incomplete</code> (Responses API); <code>content_filter</code> &rarr;
+                <code>SAFETY</code> (Gemini), <code>failed</code> (Responses API)
+              </td>
+            </tr>
+            <tr>
+              <td>role</td>
+              <td>string</td>
+              <td>Override message role (default: "assistant")</td>
+            </tr>
+            <tr>
+              <td>systemFingerprint</td>
+              <td>string</td>
+              <td>Add system_fingerprint to response</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2>Fixture Options</h2>
+
+        <table class="endpoint-table">
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Type</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>latency</td>
+              <td>number</td>
+              <td>Milliseconds delay between SSE chunks (streaming)</td>
+            </tr>
+            <tr>
+              <td>chunkSize</td>
+              <td>number</td>
+              <td>Characters per SSE chunk (streaming)</td>
+            </tr>
+            <tr>
+              <td>truncateAfterChunks</td>
+              <td>number</td>
+              <td>Abort stream after N chunks (error injection)</td>
+            </tr>
+            <tr>
+              <td>disconnectAfterMs</td>
+              <td>number</td>
+              <td>Disconnect after N ms (error injection)</td>
+            </tr>
+            <tr>
+              <td>streamingProfile</td>
+              <td>object</td>
+              <td>
+                Streaming physics profile: <code>{ ttft, tps, jitter }</code>. See
+                <a href="/streaming-physics">Streaming Physics</a>
+              </td>
+            </tr>
+            <tr>
+              <td>chaos</td>
+              <td>object</td>
+              <td>
+                Per-fixture chaos config: <code>{ dropRate, malformedRate, disconnectRate }</code>.
+                See
+                <a href="/chaos-testing">Chaos Testing</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2>Loading Fixtures</h2>
+
+        <h3>From a file</h3>
+        <div class="code-block">
+          <div class="code-block-header">load-file.ts <span class="lang-tag">ts</span></div>
+          <pre><code><span class="kw">const</span> <span class="op">mock</span> = <span class="kw">new</span> <span class="type">LLMock</span>();
+<span class="op">mock</span>.<span class="fn">loadFixtureFile</span>(<span class="str">"./fixtures/chat.json"</span>);
+<span class="op">mock</span>.<span class="fn">loadFixtureFile</span>(<span class="str">"./fixtures/tools.json"</span>);</code></pre>
+        </div>
+
+        <h3>From a directory</h3>
+        <div class="code-block">
+          <div class="code-block-header">load-dir.ts <span class="lang-tag">ts</span></div>
+          <pre><code><span class="cm">// Loads all .json files in the directory (non-recursive)</span>
+<span class="op">mock</span>.<span class="fn">loadFixtureDir</span>(<span class="str">"./fixtures"</span>);</code></pre>
+        </div>
+
+        <div class="info-box">
+          <p>
+            <strong>Snapshot-style recording:</strong> When recording with <code>X-Test-Id</code>,
+            fixtures are automatically organized into per-test directories
+            (<code>&lt;fixturePath&gt;/&lt;test-slug&gt;/&lt;provider&gt;.json</code>). See
+            <a href="/record-replay#snapshot-style-recording">Snapshot-Style Recording</a> for
+            details.
+          </p>
+        </div>
+
+        <h3 id="context">Context-scoped fixtures</h3>
+        <div class="code-block">
+          <div class="code-block-header">
+            fixtures/context-example.json <span class="lang-tag">json</span>
+          </div>
+          <pre><code>{
+  <span class="key">"fixtures"</span>: [
+    {
+      <span class="key">"match"</span>: { <span class="key">"userMessage"</span>: <span class="str">"hello"</span>, <span class="key">"context"</span>: <span class="str">"langgraph-python"</span> },
+      <span class="key">"response"</span>: { <span class="key">"content"</span>: <span class="str">"Hi from LangGraph!"</span> }
+    },
+    {
+      <span class="key">"match"</span>: { <span class="key">"userMessage"</span>: <span class="str">"hello"</span> },
+      <span class="key">"response"</span>: { <span class="key">"content"</span>: <span class="str">"Hi from the shared fallback!"</span> }
+    }
+  ]
+}</code></pre>
+        </div>
+        <p>
+          Requests with <code>X-AIMock-Context: langgraph-python</code> match the first fixture; all
+          other requests fall through to the shared fixture.
+        </p>
+
+        <h3>Programmatically</h3>
+        <div class="code-block">
+          <div class="code-block-header">programmatic.ts <span class="lang-tag">ts</span></div>
+          <pre><code><span class="cm">// Shorthand methods</span>
+<span class="op">mock</span>.<span class="fn">onMessage</span>(<span class="str">"hello"</span>, { <span class="prop">content</span>: <span class="str">"Hi!"</span> });
+<span class="op">mock</span>.<span class="fn">onToolCall</span>(<span class="str">"get_weather"</span>, { <span class="prop">content</span>: <span class="str">"72F"</span> });
+<span class="op">mock</span>.<span class="fn">onEmbedding</span>(<span class="str">"my text"</span>, { <span class="prop">embedding</span>: [<span class="num">0.1</span>, <span class="num">0.2</span>] });
+<span class="op">mock</span>.<span class="fn">onImage</span>(<span class="str">"sunset"</span>, { <span class="prop">image</span>: { <span class="prop">url</span>: <span class="str">"https://example.com/sunset.png"</span> } });
+<span class="op">mock</span>.<span class="fn">onSpeech</span>(<span class="str">"hello"</span>, { <span class="prop">audio</span>: <span class="str">"SGVsbG8="</span> });
+<span class="op">mock</span>.<span class="fn">onTranscription</span>({ <span class="prop">transcription</span>: { <span class="prop">text</span>: <span class="str">"Hello"</span> } });
+<span class="op">mock</span>.<span class="fn">onVideo</span>(<span class="str">"cats"</span>, { <span class="prop">video</span>: { <span class="prop">id</span>: <span class="str">"vid-1"</span>, <span class="prop">status</span>: <span class="str">"completed"</span>, <span class="prop">url</span>: <span class="str">"https://example.com/cats.mp4"</span> } });
+<span class="op">mock</span>.<span class="fn">onJsonOutput</span>(<span class="str">"data"</span>, { <span class="prop">key</span>: <span class="str">"value"</span> });
+<span class="op">mock</span>.<span class="fn">onToolResult</span>(<span class="str">"call_123"</span>, { <span class="prop">content</span>: <span class="str">"Done"</span> });
+
+<span class="cm">// Full fixture object</span>
+<span class="op">mock</span>.<span class="fn">addFixture</span>({
+  <span class="prop">match</span>: { <span class="prop">userMessage</span>: <span class="str">"hello"</span>, <span class="prop">model</span>: <span class="str">"gpt-4"</span> },
+  <span class="prop">response</span>: { <span class="prop">content</span>: <span class="str">"Hi!"</span> },
+  <span class="prop">latency</span>: <span class="num">100</span>,
+  <span class="prop">chunkSize</span>: <span class="num">5</span>,
+});
+
+<span class="cm">// Predicate-based routing</span>
+<span class="op">mock</span>.<span class="fn">on</span>(
+  { <span class="prop">predicate</span>: (<span class="op">req</span>) <span class="kw">=&gt;</span> <span class="op">req</span>.<span class="prop">messages</span>.<span class="fn">at</span>(-<span class="num">1</span>)?.<span class="prop">role</span> === <span class="str">"tool"</span> },
+  { <span class="prop">content</span>: <span class="str">"Done!"</span> }
+);</code></pre>
+        </div>
+
+        <div class="info-box">
+          <p>
+            JSON files cannot use <code>predicate</code> (functions can't be serialized). Use
+            programmatic registration for predicate-based routing.
+          </p>
+        </div>
+
+        <div class="info-box">
+          <p>
+            <code>onTranscription</code> takes the response object directly &mdash; there is no
+            user-provided input to match against, unlike <code>onMessage</code> /
+            <code>onToolCall</code> / <code>onEmbedding</code>. Every transcription request matches
+            the same fixture.
+          </p>
+        </div>
+
+        <h2>Provider Support Matrix</h2>
+        <table class="endpoint-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>OpenAI Chat</th>
+              <th>OpenAI Responses</th>
+              <th>Claude</th>
+              <th>Gemini</th>
+              <th>Gemini Int.</th>
+              <th>Vertex AI</th>
+              <th>Bedrock</th>
+              <th>Azure</th>
+              <th>Ollama</th>
+              <th>Cohere</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Text</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+            </tr>
+            <tr>
+              <td>Tool Calls</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+            </tr>
+            <tr>
+              <td>Content + Tool Calls</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+            </tr>
+            <tr>
+              <td>Streaming</td>
+              <td>SSE</td>
+              <td>SSE</td>
+              <td>SSE</td>
+              <td>SSE</td>
+              <td>SSE</td>
+              <td>SSE</td>
+              <td>Binary EventStream</td>
+              <td>SSE</td>
+              <td>NDJSON</td>
+              <td>SSE</td>
+            </tr>
+            <tr>
+              <td>Reasoning</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>&mdash;</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>&mdash;</td>
+            </tr>
+            <tr>
+              <td>Web Searches</td>
+              <td>&mdash;</td>
+              <td>Yes</td>
+              <td>&mdash;</td>
+              <td>&mdash;</td>
+              <td>&mdash;</td>
+              <td>&mdash;</td>
+              <td>&mdash;</td>
+              <td>&mdash;</td>
+              <td>&mdash;</td>
+              <td>&mdash;</td>
+            </tr>
+            <tr>
+              <td>Response Overrides</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>Yes</td>
+              <td>&mdash;</td>
+              <td>Yes<sup>*</sup></td>
+              <td>&mdash;</td>
+              <td>&mdash;</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="footnote">
+          <sup>*</sup> Azure inherits OpenAI&rsquo;s override support because Azure OpenAI routes
+          through the OpenAI Chat Completions response format internally.
+        </p>
+      </main>
+      <aside class="page-toc" id="page-toc"></aside>
+    </div>
+    <footer class="docs-footer">
+      <div class="footer-inner">
+        <div class="footer-left"><span>$</span> aimock &middot; MIT License</div>
+        <ul class="footer-links">
+          <li><a href="https://github.com/CopilotKit/aimock" target="_blank">GitHub</a></li>
+          <li>
+            <a href="https://www.npmjs.com/package/@copilotkit/aimock" target="_blank">npm</a>
+          </li>
+        </ul>
+      </div>
+    </footer>
+    <script src="../sidebar.js"></script>
+    <script src="../cli-tabs.js"></script>
+  </body>
+</html>
